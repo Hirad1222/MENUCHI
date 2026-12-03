@@ -1,0 +1,87 @@
+name: Release
+
+# Builds the release APK for version tags (vX.Y.Z) and, when signing secrets
+# are configured, attaches the signed APK (plus its SHA-256 checksum) to the
+# GitHub Release for that tag.
+#
+# Signing secrets (repository Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64    - base64 of the release .keystore file
+#   ANDROID_KEYSTORE_PASSWORD  - keystore password
+#   ANDROID_KEY_ALIAS          - key alias inside the keystore
+#   ANDROID_KEY_PASSWORD       - key password
+#
+# Without the secrets the workflow still builds and tests the release APK, but
+# it is signed with the auto-generated debug key and is NOT attached to the
+# release (so it can never silently replace a properly signed release asset).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build release APK
+    runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Decode signing keystore
+        if: env.HAS_SIGNING == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+          cat > keystore.properties <<EOF
+          storeFile=release.keystore
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      - name: Build release APK and run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease :app:testDebugUnitTest :core:common:test --stacktrace
+
+      - name: Collect APK and checksum
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          cp app/build/outputs/apk/release/app-release.apk "MENUCHI-v${VERSION}.apk"
+          sha256sum "MENUCHI-v${VERSION}.apk" > "MENUCHI-v${VERSION}.apk.sha256"
+          echo "APK_PATH=android/MENUCHI-v${VERSION}.apk" >> "$GITHUB_ENV"
+          echo "APK_SHA_PATH=android/MENUCHI-v${VERSION}.apk.sha256" >> "$GITHUB_ENV"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs "MENUCHI-v${VERSION}.apk" | head -5
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: menuchi-release-apk
+          path: |
+            android/MENUCHI-*.apk
+            android/MENUCHI-*.apk.sha256
+          retention-days: 90
+
+      - name: Attach signed APK to the GitHub Release
+        if: env.HAS_SIGNING == 'true' && startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" "${APK_PATH#android/}" "${APK_SHA_PATH#android/}" --clobber --repo "$GITHUB_REPOSITORY"

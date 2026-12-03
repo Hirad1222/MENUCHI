@@ -134,14 +134,17 @@ class ExportManagerBackupTest {
 
     @Test
     fun `decode rejects unsupported backup versions`() {
-        val payload = ExportManager.buildBackupPayload(
-            business = null,
-            menus = emptyList(),
-            categoriesByMenu = emptyMap(),
-            productsByMenu = emptyMap(),
-        )
-        val foreignJson = BackupCodec.encode(payload)
-            .replaceFirst("\"version\": ${ExportManager.BACKUP_VERSION}", "\"version\": 99")
+        // NOTE: BackupCodec encodes with encodeDefaults=false, so the default
+        // version field is omitted from encoded JSON. Build the foreign payload
+        // directly instead of mutating encoded output.
+        val foreignJson = """
+            {
+              "version": 99,
+              "exportedAtEpochMs": 0,
+              "business": null,
+              "menus": []
+            }
+        """.trimIndent()
 
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.decode(foreignJson)

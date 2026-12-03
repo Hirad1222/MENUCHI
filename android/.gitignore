@@ -6,3 +6,9 @@ local.properties
 captures/
 .kotlin/
 *.hprof
+
+# Release signing material must never be committed
+keystore.properties
+*.keystore
+*.jks
+release.keystore

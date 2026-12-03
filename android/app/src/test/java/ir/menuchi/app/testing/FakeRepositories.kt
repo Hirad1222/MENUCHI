@@ -10,11 +10,14 @@ import ir.menuchi.core.domain.repository.CategoryRepository
 import ir.menuchi.core.domain.repository.MenuRepository
 import ir.menuchi.core.domain.repository.ProductRepository
 import ir.menuchi.core.domain.repository.ThemeRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
@@ -24,11 +27,11 @@ class MainDispatcherRule(
 ) : TestWatcher() {
 
     override fun starting(description: Description) {
-        kotlinx.coroutines.Dispatchers.setMain(dispatcher)
+        Dispatchers.setMain(dispatcher)
     }
 
     override fun finished(description: Description) {
-        kotlinx.coroutines.Dispatchers.resetMain()
+        Dispatchers.resetMain()
     }
 }
 

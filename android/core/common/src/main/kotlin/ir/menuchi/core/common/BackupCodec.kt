@@ -59,6 +59,9 @@ object BackupCodec {
     private val format = Json {
         prettyPrint = true
         ignoreUnknownKeys = true
+        // Always emit explicit values (including defaults) so backup files are
+        // self-describing — the version field must be present in every backup.
+        encodeDefaults = true
     }
 
     fun encode(payload: BackupPayload): String =

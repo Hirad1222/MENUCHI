@@ -27,8 +27,10 @@ ksp {
 }
 
 dependencies {
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
+    // `api` so that app-level code can use RoomDatabase supertypes and the
+    // room-ktx transaction extensions on MenuchiDatabase.
+    api(libs.androidx.room.runtime)
+    api(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(project(":core:domain"))
     implementation(project(":core:common"))

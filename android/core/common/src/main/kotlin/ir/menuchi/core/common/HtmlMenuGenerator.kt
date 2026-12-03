@@ -121,7 +121,7 @@ $jsonLdScript
 ${css(primary, accent)}
 </head>
 <body>
-<div class="page">
+<div class="page $layoutClass">
 <header class="hero">
   <div class="avatar" aria-hidden="true">${escapeHtml(initialsOf(business.name))}</div>
   <h1 class="business-name">${escapeHtml(business.name)}</h1>

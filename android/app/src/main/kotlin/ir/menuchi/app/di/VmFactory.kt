@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.lifecycle.viewmodel.createSavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
 import ir.menuchi.app.ui.about.AboutViewModel
 import ir.menuchi.app.ui.business.BusinessViewModel
 import ir.menuchi.app.ui.categories.CategoriesViewModel

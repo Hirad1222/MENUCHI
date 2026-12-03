@@ -27,8 +27,8 @@ fun MenuchiTopBar(
                 fontWeight = FontWeight.SemiBold
             )
         },
-        navigationIcon = if (onBack != null) {
-            {
+        navigationIcon = {
+            if (onBack != null) {
                 IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -36,8 +36,6 @@ fun MenuchiTopBar(
                     )
                 }
             }
-        } else {
-            null
         },
         actions = actions
     )
