@@ -1,0 +1,46 @@
+# MENUCHI edge configuration (Caddy).
+#
+# Terminates TLS and proxies to the MENUCHI backend (Express API on port
+# 4000). Public menus are served by the backend with Host-header routing,
+# so one proxy block covers the base domain and every verified custom
+# hostname. See docs/DOMAIN_SETUP.md for the full domain flow and
+# docs/DEPLOYMENT.md for the complete stack.
+#
+# Environment: API_DOMAIN (e.g. api.example.com),
+#              MENU_BASE_DOMAIN (e.g. menus.example.com), ACME_EMAIL.
+
+{
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+# API + admin-facing hosts are fronted by your own proxy/CDN of choice;
+# the backend only needs to be reachable for /api/* and /public/*.
+{$API_DOMAIN} {
+	reverse_proxy backend:4000
+}
+
+# Base domain for published menus + wildcard for customer subdomains.
+# A wildcard certificate requires a DNS-01 challenge: install the DNS
+# provider module matching your zone (e.g. caddy-dns/cloudflare) and set
+# its API token. Without a plugin, drop the wildcard and list hostnames.
+{$MENU_BASE_DOMAIN}, *.{$MENU_BASE_DOMAIN} {
+	tls {
+		dns cloudflare {$CLOUDFLARE_API_TOKEN}
+	}
+	reverse_proxy backend:4000
+}
+
+# Optional: on-demand TLS for individually verified customer hostnames
+# (apex domains, third-level domains outside the wildcard). Caddy asks the
+# "ask" URL before minting a certificate; point it at a guard endpoint you
+# operate that answers 200 only for ownership-verified domains (the set in
+# the platform's DomainVerificationChallenges/Domains tables). See
+# docs/DOMAIN_SETUP.md step 9.
+#
+# https:// {
+#	tls {
+#		on_demand
+#		ask https://ops.example.com/menuchi-domain-allowlist
+#	}
+#	reverse_proxy backend:4000
+# }

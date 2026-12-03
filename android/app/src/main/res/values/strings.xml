@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MENUCHI</string>
+    <string name="splash_tagline">Your menu, offline and beautiful</string>
+
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_done">Done</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_more">More</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <string name="onboarding_title_1">Welcome to MENUCHI</string>
+    <string name="onboarding_body_1">Build a beautiful digital menu for your restaurant in minutes — no account needed.</string>
+    <string name="onboarding_title_2">Offline first</string>
+    <string name="onboarding_body_2">All your menus, products and business info stay on your device. MENUCHI works fully without internet.</string>
+    <string name="onboarding_title_3">Open source and exportable</string>
+    <string name="onboarding_body_3">Export your menu as standalone HTML or PDF, back up everything as JSON, and share it anywhere.</string>
+
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_business_title">Business profile</string>
+    <string name="dashboard_business_complete">Your business profile looks complete.</string>
+    <string name="dashboard_business_incomplete">Complete your business profile to make the menus feel like yours.</string>
+    <string name="dashboard_business_action">Complete profile</string>
+    <string name="stat_menus">Menus</string>
+    <string name="stat_products">Products</string>
+    <string name="stat_categories">Categories</string>
+    <string name="dashboard_new_menu">New menu</string>
+    <string name="dashboard_empty_title">No menus yet</string>
+    <string name="dashboard_empty_subtitle">Create your first menu to get started.</string>
+    <string name="dashboard_empty_action">Create menu</string>
+    <string name="pro_card_title">MENUCHI PRO</string>
+    <string name="pro_card_body">Online publishing, custom domains and visit analytics require the self-hosted MENUCHI PRO backend. See the project docs on GitHub.</string>
+    <string name="pro_card_button">View on GitHub</string>
+    <string name="menu_active">Active</string>
+    <string name="menu_inactive">Inactive</string>
+
+    <string name="menus_title">Menus</string>
+    <string name="menu_dialog_create_title">New menu</string>
+    <string name="menu_dialog_edit_title">Edit menu</string>
+    <string name="menu_name_label">Menu name</string>
+    <string name="menu_description_label">Description</string>
+    <string name="menu_slug_label">Slug</string>
+    <string name="menu_slug_auto">The slug is generated automatically from the name.</string>
+    <string name="menu_error_name_required">Menu name is required.</string>
+    <string name="menu_action_categories">Categories</string>
+    <string name="menu_action_products">Products</string>
+    <string name="menu_action_theme">Theme</string>
+    <string name="menu_action_preview">Preview</string>
+    <string name="menu_action_export">Export</string>
+    <string name="menu_action_qr">QR code</string>
+    <string name="menu_action_activate">Activate</string>
+    <string name="menu_action_deactivate">Deactivate</string>
+    <string name="dialog_delete_menu_title">Delete this menu?</string>
+    <string name="dialog_delete_menu_text">Its categories and products will be deleted as well. This cannot be undone.</string>
+    <string name="products_count_fmt">%1$d products</string>
+    <string name="created_date_fmt">Created %1$s</string>
+
+    <string name="categories_title">Categories</string>
+    <string name="category_dialog_create_title">New category</string>
+    <string name="category_dialog_edit_title">Edit category</string>
+    <string name="category_name_label">Category name</string>
+    <string name="category_description_label">Description</string>
+    <string name="category_error_name_required">Category name is required.</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="dialog_delete_category_title">Delete this category?</string>
+    <string name="dialog_delete_category_text">It will be removed from this menu.</string>
+    <string name="categories_empty_title">No categories yet</string>
+    <string name="categories_empty_subtitle">Categories keep your menu organized and easy to scan.</string>
+    <string name="categories_empty_action">Add category</string>
+
+    <string name="products_title">Products</string>
+    <string name="products_search_label">Search products</string>
+    <string name="products_empty_title">No products yet</string>
+    <string name="products_empty_subtitle">Add your first product to this menu.</string>
+    <string name="products_empty_action">Add product</string>
+    <string name="products_no_results_title">No results</string>
+    <string name="products_no_results_subtitle">Try a different search term.</string>
+    <string name="product_available_label">Available</string>
+    <string name="product_featured_label">Featured</string>
+    <string name="dialog_delete_product_title">Delete this product?</string>
+    <string name="dialog_delete_product_text">It will be removed from this menu permanently.</string>
+
+    <string name="product_editor_new_title">Add product</string>
+    <string name="product_editor_edit_title">Edit product</string>
+    <string name="product_name_label">Product name</string>
+    <string name="product_description_label">Description</string>
+    <string name="product_price_label">Price</string>
+    <string name="product_price_error">Price must be a non-negative number.</string>
+    <string name="product_price_optional">Leave empty if this product has no price.</string>
+    <string name="product_error_name_required">Product name is required.</string>
+    <string name="product_category_label">Category</string>
+    <string name="category_none">No category</string>
+    <string name="product_image_label">Product image</string>
+    <string name="action_pick_image">Choose image</string>
+    <string name="product_featured_switch">Featured</string>
+    <string name="product_available_switch">Available</string>
+
+    <string name="theme_title">Theme</string>
+    <string name="theme_primary_color">Primary color</string>
+    <string name="theme_accent_color">Accent color</string>
+    <string name="theme_layout_style">Menu layout</string>
+    <string name="layout_list">List</string>
+    <string name="layout_grid">Grid</string>
+    <string name="layout_cards">Cards</string>
+    <string name="theme_show_prices">Show prices</string>
+    <string name="theme_persian_digits">Persian digits</string>
+    <string name="theme_default_locale">Default menu language</string>
+    <string name="theme_saved">Theme saved.</string>
+
+    <string name="preview_reload">Reload</string>
+    <string name="preview_error">Could not build the preview.</string>
+
+    <string name="export_title">Export and backup</string>
+    <string name="export_html_title">HTML export</string>
+    <string name="export_html_desc">A standalone HTML5 file of this menu.</string>
+    <string name="export_pdf_title">PDF export</string>
+    <string name="export_pdf_desc">A paginated, print-ready PDF.</string>
+    <string name="export_backup_title">JSON backup</string>
+    <string name="export_backup_desc">All business, menus, categories and products in one file.</string>
+    <string name="restore_title">Restore backup</string>
+    <string name="restore_desc">Replace all current data with a MENUCHI JSON backup.</string>
+    <string name="action_restore">Choose file</string>
+    <string name="dialog_restore_title">Restore backup?</string>
+    <string name="dialog_restore_text">All current data will be deleted and replaced with the backup file. This cannot be undone.</string>
+    <string name="export_run">Export</string>
+    <string name="export_busy">Working…</string>
+    <string name="export_success_html">HTML saved: %1$s</string>
+    <string name="export_success_pdf">PDF saved: %1$s</string>
+    <string name="export_success_backup">Backup saved: %1$s</string>
+    <string name="restore_success_fmt">Restored %1$d menus.</string>
+    <string name="export_error">The operation could not be completed.</string>
+    <string name="export_saved_to_device">File saved to device.</string>
+    <string name="action_share_file">Share file</string>
+    <string name="action_save_to_device">Save to device</string>
+
+    <string name="qr_title">QR code</string>
+    <string name="qr_pro_note">QR codes that open a public URL require the self-hosted MENUCHI PRO backend. This QR holds a plain-text summary of your menu.</string>
+    <string name="qr_error">Could not generate the QR code (the menu may be too large).</string>
+    <string name="qr_saved_fmt">QR image saved: %1$s</string>
+    <string name="qr_share">Share QR image</string>
+    <string name="qr_save">Save QR image</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">App language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+    <string name="settings_persian_digits">Persian digits</string>
+    <string name="settings_persian_digits_desc">Show numbers with Persian digits across the app.</string>
+    <string name="settings_currency">Default currency</string>
+    <string name="settings_about">About MENUCHI</string>
+    <string name="settings_about_desc">Version, license and libraries.</string>
+
+    <string name="business_title">Business profile</string>
+    <string name="business_name_label">Business name</string>
+    <string name="business_name_required">Business name is required.</string>
+    <string name="business_description_label">Description</string>
+    <string name="business_phone_label">Phone</string>
+    <string name="business_address_label">Address</string>
+    <string name="business_hours_label">Opening hours</string>
+    <string name="business_instagram_label">Instagram</string>
+    <string name="business_telegram_label">Telegram</string>
+    <string name="business_website_label">Website</string>
+    <string name="business_currency_label">Currency</string>
+    <string name="business_logo_label">Logo</string>
+    <string name="business_saved">Business profile saved.</string>
+
+    <string name="currency_irr">IRR — Iranian Rial</string>
+    <string name="currency_usd">USD — US Dollar</string>
+    <string name="currency_eur">EUR — Euro</string>
+    <string name="currency_aed">AED — UAE Dirham</string>
+    <string name="currency_try">TRY — Turkish Lira</string>
+
+    <string name="about_title">About MENUCHI</string>
+    <string name="about_version_fmt">Version %1$s</string>
+    <string name="about_license_title">License</string>
+    <string name="about_license_body">MENUCHI is free and open-source software released under the MIT license. You can use, study, share and improve it.</string>
+    <string name="about_libraries_title">Open-source libraries</string>
+    <string name="about_lib_compose">Jetpack Compose and AndroidX — Apache License 2.0</string>
+    <string name="about_lib_room">Room — Apache License 2.0</string>
+    <string name="about_lib_coil">Coil — Apache License 2.0</string>
+    <string name="about_lib_zxing">ZXing — Apache License 2.0</string>
+    <string name="about_lib_serialization">kotlinx.serialization — Apache License 2.0</string>
+    <string name="about_github_button">MENUCHI on GitHub</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_privacy_body">In the free edition all menu data stays on your device. Nothing is uploaded anywhere.</string>
+
+    <string name="pdf_page_fmt">Page %1$d</string>
+    <string name="pdf_out_of_stock">Unavailable</string>
+</resources>

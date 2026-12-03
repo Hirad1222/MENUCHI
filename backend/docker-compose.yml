@@ -1,0 +1,69 @@
+# MENUCHI backend development stack.
+#
+#   cp .env.example .env       # then adjust values
+#   docker compose up -d --build
+#
+# The API listens on http://localhost:4000. Postgres is only reachable inside
+# the compose network (use `docker compose exec postgres psql ...`).
+#
+# Environment names mirror .env.example exactly. DATABASE_URL is rewritten to
+# point at the postgres service; everything else comes from this compose file.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: menuchi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-menuchi}
+      POSTGRES_DB: menuchi
+    volumes:
+      - menuchi-dev-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U menuchi -d menuchi"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 4000
+      DATABASE_URL: postgresql://menuchi:${POSTGRES_PASSWORD:-menuchi}@postgres:5432/menuchi?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-me-32-chars-min}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:4000}
+      PUBLIC_MENU_BASE_DOMAIN: ${PUBLIC_MENU_BASE_DOMAIN:-menus.example.com}
+      PAYMENTS_WEBHOOK_SECRET: ${PAYMENTS_WEBHOOK_SECRET:-change-me}
+      SUBSCRIPTION_MONTHLY_PRICE_IRR: ${SUBSCRIPTION_MONTHLY_PRICE_IRR:-1490000}
+      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-}
+      PAYMENTS_SANDBOX: ${PAYMENTS_SANDBOX:-true}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+    ports:
+      - "4000:4000"
+
+  # One-shot: migrate + seed the dev database (needs ADMIN_EMAIL +
+  # ADMIN_INITIAL_PASSWORD in the environment or .env):
+  #   docker compose run --rm migrate
+  migrate:
+    build: .
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://menuchi:${POSTGRES_PASSWORD:-menuchi}@postgres:5432/menuchi?schema=public
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+    command: sh -c "npx prisma migrate deploy && npx prisma db seed"
+    restart: "no"
+
+volumes:
+  menuchi-dev-db:

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Rounded plate: outer ring with inner hole -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,41 a13,13 0 1,0 0,26 a13,13 0 1,0 0,-26 z M54,45 a9,9 0 1,1 0,18 a9,9 0 1,1 0,-18 z" />
+
+    <!-- Fork: three tines, bowl and handle -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M29.5,40 v9 M33,40 v9 M36.5,40 v9 M29.5,49 a3.5,3.5 0 0,0 7,0 M33,52.5 v16" />
+
+    <!-- Knife: curved blade and handle -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M75,40 c3.5,4 3.5,9 0,13 M75,53 v15.5" />
+</vector>

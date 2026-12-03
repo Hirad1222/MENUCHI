@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+captures/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
+*.apk
+!gradle-wrapper.jar

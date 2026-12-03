@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">منوچی</string>
+    <string name="splash_tagline">منوی شما؛ آفلاین و زیبا</string>
+
+    <string name="action_ok">تأیید</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_save">ذخیره</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_edit">ویرایش</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="action_next">بعدی</string>
+    <string name="action_skip">رد کردن</string>
+    <string name="action_done">پایان</string>
+    <string name="action_remove">حذف کردن</string>
+    <string name="action_more">بیشتر</string>
+    <string name="error_generic">خطایی رخ داد. لطفاً دوباره تلاش کنید.</string>
+
+    <string name="onboarding_title_1">به منوچی خوش آمدید</string>
+    <string name="onboarding_body_1">در چند دقیقه یک منوی دیجیتال زیبا برای رستوران خود بسازید؛ بدون نیاز به حساب کاربری.</string>
+    <string name="onboarding_title_2">اول آفلاین</string>
+    <string name="onboarding_body_2">همه منوها، محصولات و اطلاعات کسب‌وکار شما روی دستگاه خودتان می‌مانند. منوچی کاملاً بدون اینترنت کار می‌کند.</string>
+    <string name="onboarding_title_3">متن‌باز و خروجی‌پذیر</string>
+    <string name="onboarding_body_3">منوی خود را به‌صورت HTML مستقل یا PDF خروجی بگیرید، از همه داده‌ها نسخه پشتیبان JSON بسازید و هر جا به اشتراک بگذارید.</string>
+
+    <string name="dashboard_title">داشبورد</string>
+    <string name="dashboard_business_title">اطلاعات کسب‌وکار</string>
+    <string name="dashboard_business_complete">پروفایل کسب‌وکار شما کامل به نظر می‌رسد.</string>
+    <string name="dashboard_business_incomplete">پروفایل کسب‌وکار را تکمیل کنید تا منوها شخصی‌تر شوند.</string>
+    <string name="dashboard_business_action">تکمیل پروفایل</string>
+    <string name="stat_menus">منوها</string>
+    <string name="stat_products">محصولات</string>
+    <string name="stat_categories">دسته‌ها</string>
+    <string name="dashboard_new_menu">منوی جدید</string>
+    <string name="dashboard_empty_title">هنوز منویی ندارید</string>
+    <string name="dashboard_empty_subtitle">برای شروع، اولین منوی خود را بسازید.</string>
+    <string name="dashboard_empty_action">ساخت منو</string>
+    <string name="pro_card_title">منوچی پرو</string>
+    <string name="pro_card_body">انتشار آنلاین، دامنه اختصاصی و آمار بازدید به بک‌اند خودمیزبانِ منوچی پرو نیاز دارند. مستندات پروژه را در گیت‌هاب ببینید.</string>
+    <string name="pro_card_button">مشاهده در گیت‌هاب</string>
+    <string name="menu_active">فعال</string>
+    <string name="menu_inactive">غیرفعال</string>
+
+    <string name="menus_title">منوها</string>
+    <string name="menu_dialog_create_title">منوی جدید</string>
+    <string name="menu_dialog_edit_title">ویرایش منو</string>
+    <string name="menu_name_label">نام منو</string>
+    <string name="menu_description_label">توضیحات</string>
+    <string name="menu_slug_label">شناسه یکتا</string>
+    <string name="menu_slug_auto">شناسه یکتا به‌طور خودکار از نام ساخته می‌شود.</string>
+    <string name="menu_error_name_required">نام منو الزامی است.</string>
+    <string name="menu_action_categories">دسته‌ها</string>
+    <string name="menu_action_products">محصولات</string>
+    <string name="menu_action_theme">پوسته</string>
+    <string name="menu_action_preview">پیش‌نمایش</string>
+    <string name="menu_action_export">خروجی HTML</string>
+    <string name="menu_action_qr">کد QR</string>
+    <string name="menu_action_activate">فعال‌سازی</string>
+    <string name="menu_action_deactivate">غیرفعال‌سازی</string>
+    <string name="dialog_delete_menu_title">این منو حذف شود؟</string>
+    <string name="dialog_delete_menu_text">دسته‌ها و محصولات آن هم حذف می‌شوند. این کار قابل بازگشت نیست.</string>
+    <string name="products_count_fmt">%1$d محصول</string>
+    <string name="created_date_fmt">ساخته‌شده در %1$s</string>
+
+    <string name="categories_title">دسته‌ها</string>
+    <string name="category_dialog_create_title">دسته جدید</string>
+    <string name="category_dialog_edit_title">ویرایش دسته</string>
+    <string name="category_name_label">نام دسته</string>
+    <string name="category_description_label">توضیحات</string>
+    <string name="category_error_name_required">نام دسته الزامی است.</string>
+    <string name="action_move_up">جابه‌جایی به بالا</string>
+    <string name="action_move_down">جابه‌جایی به پایین</string>
+    <string name="dialog_delete_category_title">این دسته حذف شود؟</string>
+    <string name="dialog_delete_category_text">این دسته از منو حذف می‌شود.</string>
+    <string name="categories_empty_title">هنوز دسته‌ای ندارید</string>
+    <string name="categories_empty_subtitle">دسته‌ها منو را مرتب و خوانا می‌کنند.</string>
+    <string name="categories_empty_action">افزودن دسته</string>
+
+    <string name="products_title">محصولات</string>
+    <string name="products_search_label">جست‌وجوی محصول</string>
+    <string name="products_empty_title">هنوز محصولی ندارید</string>
+    <string name="products_empty_subtitle">اولین محصول را به این منو اضافه کنید.</string>
+    <string name="products_empty_action">افزودن محصول</string>
+    <string name="products_no_results_title">نتیجه‌ای یافت نشد</string>
+    <string name="products_no_results_subtitle">عبارت دیگری را جست‌وجو کنید.</string>
+    <string name="product_available_label">موجود</string>
+    <string name="product_featured_label">ویژه</string>
+    <string name="dialog_delete_product_title">این محصول حذف شود؟</string>
+    <string name="dialog_delete_product_text">این محصول برای همیشه از منو حذف می‌شود.</string>
+
+    <string name="product_editor_new_title">افزودن محصول</string>
+    <string name="product_editor_edit_title">ویرایش محصول</string>
+    <string name="product_name_label">نام محصول</string>
+    <string name="product_description_label">توضیحات</string>
+    <string name="product_price_label">قیمت</string>
+    <string name="product_price_error">قیمت باید عددی بزرگ‌تر یا مساوی صفر باشد.</string>
+    <string name="product_price_optional">اگر محصول قیمت ندارد، خالی بگذارید.</string>
+    <string name="product_error_name_required">نام محصول الزامی است.</string>
+    <string name="product_category_label">دسته</string>
+    <string name="category_none">بدون دسته</string>
+    <string name="product_image_label">تصویر محصول</string>
+    <string name="action_pick_image">انتخاب تصویر</string>
+    <string name="product_featured_switch">پیشنهاد ویژه</string>
+    <string name="product_available_switch">موجود</string>
+
+    <string name="theme_title">پوسته</string>
+    <string name="theme_primary_color">رنگ اصلی</string>
+    <string name="theme_accent_color">رنگ تأکیدی</string>
+    <string name="theme_layout_style">چیدمان منو</string>
+    <string name="layout_list">فهرستی</string>
+    <string name="layout_grid">شبکه‌ای</string>
+    <string name="layout_cards">کارتی</string>
+    <string name="theme_show_prices">نمایش قیمت‌ها</string>
+    <string name="theme_persian_digits">ارقام فارسی</string>
+    <string name="theme_default_locale">زبان پیش‌فرض منو</string>
+    <string name="theme_saved">پوسته ذخیره شد.</string>
+
+    <string name="preview_reload">بازخوانی</string>
+    <string name="preview_error">ساخت پیش‌نمایش ممکن نشد.</string>
+
+    <string name="export_title">خروجی و پشتیبان‌گیری</string>
+    <string name="export_html_title">خروجی HTML</string>
+    <string name="export_html_desc">یک فایل HTML5 مستقل از این منو.</string>
+    <string name="export_pdf_title">خروجی PDF</string>
+    <string name="export_pdf_desc">یک فایل PDF چندصفحه‌ای آماده چاپ.</string>
+    <string name="export_backup_title">پشتیبان‌گیری JSON</string>
+    <string name="export_backup_desc">همه اطلاعات کسب‌وکار، منوها، دسته‌ها و محصولات در یک فایل.</string>
+    <string name="restore_title">بازیابی نسخه پشتیبان</string>
+    <string name="restore_desc">همه داده‌های فعلی با نسخه پشتیبان JSON منوچی جایگزین می‌شود.</string>
+    <string name="action_restore">انتخاب فایل</string>
+    <string name="dialog_restore_title">نسخه پشتیبان بازیابی شود؟</string>
+    <string name="dialog_restore_text">همه داده‌های فعلی حذف و با محتوای فایل پشتیبان جایگزین می‌شود. این کار قابل بازگشت نیست.</string>
+    <string name="export_run">خروجی گرفتن</string>
+    <string name="export_busy">در حال انجام…</string>
+    <string name="export_success_html">فایل HTML ذخیره شد: %1$s</string>
+    <string name="export_success_pdf">فایل PDF ذخیره شد: %1$s</string>
+    <string name="export_success_backup">نسخه پشتیبان ذخیره شد: %1$s</string>
+    <string name="restore_success_fmt">%1$d منو بازیابی شد.</string>
+    <string name="export_error">انجام عملیات ممکن نشد.</string>
+    <string name="export_saved_to_device">فایل روی دستگاه ذخیره شد.</string>
+    <string name="action_share_file">اشتراک‌گذاری فایل</string>
+    <string name="action_save_to_device">ذخیره در دستگاه</string>
+
+    <string name="qr_title">کد QR</string>
+    <string name="qr_pro_note">کدهای QR با نشانی اینترنتی عمومی به بک‌اند خودمیزبانِ منوچی پرو نیاز دارند. این کد QR خلاصه متنی منو را نگه می‌دارد.</string>
+    <string name="qr_error">ساخت کد QR ممکن نشد (شاید منو خیلی بزرگ است).</string>
+    <string name="qr_saved_fmt">تصویر QR ذخیره شد: %1$s</string>
+    <string name="qr_share">اشتراک‌گذاری تصویر QR</string>
+    <string name="qr_save">ذخیره تصویر QR</string>
+
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_language">زبان برنامه</string>
+    <string name="language_system">زبان سیستم</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
+    <string name="settings_persian_digits">ارقام فارسی</string>
+    <string name="settings_persian_digits_desc">نمایش اعداد با ارقام فارسی در سراسر برنامه.</string>
+    <string name="settings_currency">واحد پول پیش‌فرض</string>
+    <string name="settings_about">درباره منوچی</string>
+    <string name="settings_about_desc">نسخه، مجوز و کتابخانه‌ها.</string>
+
+    <string name="business_title">اطلاعات کسب‌وکار</string>
+    <string name="business_name_label">نام کسب‌وکار</string>
+    <string name="business_name_required">نام کسب‌وکار الزامی است.</string>
+    <string name="business_description_label">توضیحات</string>
+    <string name="business_phone_label">تلفن</string>
+    <string name="business_address_label">نشانی</string>
+    <string name="business_hours_label">ساعات کاری</string>
+    <string name="business_instagram_label">اینستاگرام</string>
+    <string name="business_telegram_label">تلگرام</string>
+    <string name="business_website_label">وب‌سایت</string>
+    <string name="business_currency_label">واحد پول</string>
+    <string name="business_logo_label">لوگو</string>
+    <string name="business_saved">اطلاعات کسب‌وکار ذخیره شد.</string>
+
+    <string name="currency_irr">IRR — ریال ایران</string>
+    <string name="currency_usd">USD — دلار آمریکا</string>
+    <string name="currency_eur">EUR — یورو</string>
+    <string name="currency_aed">AED — درهم امارات</string>
+    <string name="currency_try">TRY — لیر ترکیه</string>
+
+    <string name="about_title">درباره منوچی</string>
+    <string name="about_version_fmt">نسخه %1$s</string>
+    <string name="about_license_title">مجوز</string>
+    <string name="about_license_body">منوچی نرم‌افزار آزاد و متن‌باز زیر مجوز MIT است. می‌توانید از آن استفاده، مطالعه، اشتراک‌گذاری و بهبودش کنید.</string>
+    <string name="about_libraries_title">کتابخانه‌های متن‌باز</string>
+    <string name="about_lib_compose">Jetpack Compose و AndroidX — مجوز آپاچی ۲٫۰</string>
+    <string name="about_lib_room">Room — مجوز آپاچی ۲٫۰</string>
+    <string name="about_lib_coil">Coil — مجوز آپاچی ۲٫۰</string>
+    <string name="about_lib_zxing">ZXing — مجوز آپاچی ۲٫۰</string>
+    <string name="about_lib_serialization">kotlinx.serialization — مجوز آپاچی ۲٫۰</string>
+    <string name="about_github_button">منوچی در گیت‌هاب</string>
+    <string name="about_privacy_title">حریم خصوصی</string>
+    <string name="about_privacy_body">در نسخه رایگان همه داده‌های منو روی دستگاه شما می‌ماند و هیچ چیزی جایی بارگذاری نمی‌شود.</string>
+
+    <string name="pdf_page_fmt">صفحه %1$d</string>
+    <string name="pdf_out_of_stock">ناموجود</string>
+</resources>

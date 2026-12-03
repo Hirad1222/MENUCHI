@@ -1,0 +1,119 @@
+# MENUCHI self-hosting stack (deploy/).
+#
+# Usage:
+#   cp ../backend/.env.example ../backend/.env   # fill in REAL values first
+#   docker compose --env-file ../backend/.env up -d --build
+#
+# Optional edge proxy with automatic TLS (matches ./Caddyfile):
+#   docker compose --profile edge --env-file ../backend/.env up -d caddy
+#
+# One-shot database migration + superadmin seed (ADMIN_EMAIL /
+# ADMIN_INITIAL_PASSWORD must be set in the env file):
+#   docker compose --profile seed --env-file ../backend/.env run --rm seed
+#
+# Environment names mirror backend/.env.example EXACTLY:
+#   DATABASE_URL, JWT_SECRET, CORS_ORIGINS, PUBLIC_BASE_URL,
+#   PUBLIC_MENU_BASE_DOMAIN, PAYMENTS_WEBHOOK_SECRET,
+#   SUBSCRIPTION_MONTHLY_PRICE_IRR, ZARINPAL_MERCHANT_ID, PAYMENTS_SANDBOX,
+#   POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_INITIAL_PASSWORD.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: menuchi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
+      POSTGRES_DB: menuchi
+    volumes:
+      - menuchi-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U menuchi -d menuchi"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://menuchi:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}@db:5432/menuchi?schema=public
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (openssl rand -hex 32) in the env file}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in the env file}
+      PUBLIC_MENU_BASE_DOMAIN: ${PUBLIC_MENU_BASE_DOMAIN:-menus.example.com}
+      PAYMENTS_WEBHOOK_SECRET: ${PAYMENTS_WEBHOOK_SECRET:?set PAYMENTS_WEBHOOK_SECRET (openssl rand -hex 32) in the env file}
+      SUBSCRIPTION_MONTHLY_PRICE_IRR: ${SUBSCRIPTION_MONTHLY_PRICE_IRR:-1490000}
+      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-}
+      # Sandbox payments are a LOCAL test harness; keep it false in production.
+      PAYMENTS_SANDBOX: ${PAYMENTS_SANDBOX:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+
+  # One-shot migration + seed runner:
+  #   docker compose --profile seed --env-file ../backend/.env run --rm seed
+  # Refuses to run without ADMIN_EMAIL/ADMIN_INITIAL_PASSWORD (see prisma/seed.ts).
+  seed:
+    build:
+      context: ../backend
+    profiles: ["seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://menuchi:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}@db:5432/menuchi?schema=public
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in the env file}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?set ADMIN_INITIAL_PASSWORD in the env file}
+    command: sh -c "npx prisma migrate deploy && npx prisma db seed"
+    restart: "no"
+
+  # Admin panel (static build served by its own Dockerfile/nginx).
+  # VITE_API_BASE_URL is baked in at build time and must be the URL browsers
+  # use to reach the API (e.g. https://api.example.com).
+  admin:
+    build:
+      context: ../admin-panel
+      args:
+        VITE_API_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in the env file}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${ADMIN_PORT:-8080}:80"
+
+  # OPTIONAL edge proxy — consistent with ./Caddyfile:
+  #   {$API_DOMAIN}            -> backend:4000
+  #   {$MENU_BASE_DOMAIN}, *.{$MENU_BASE_DOMAIN} -> backend:4000 (wildcard TLS
+  #                              needs a DNS-01 capable provider module)
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["edge"]
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN for the edge profile}
+      MENU_BASE_DOMAIN: ${MENU_BASE_DOMAIN:-menus.example.com}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - menuchi-caddy-data:/data
+      - menuchi-caddy-config:/config
+
+volumes:
+  menuchi-db:
+  menuchi-caddy-data:
+  menuchi-caddy-config:
