@@ -33,4 +33,12 @@ jobs:
         run: npm run build
 
       - name: Unit tests
+        # The unit suite asserts the APK builder's honest fail-fast behavior
+        # when no Android SDK is configured. Ubuntu runners ship a preinstalled
+        # ANDROID_HOME, so it is explicitly cleared for this job — the REAL
+        # Gradle wrapper pipeline is covered by backend/scripts/build-test-wrapper.ts
+        # on build servers (see docs/APK_BUILDER.md).
+        env:
+          ANDROID_HOME: ""
+          JAVA_HOME: ""
         run: npm test

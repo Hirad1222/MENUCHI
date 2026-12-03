@@ -11,6 +11,16 @@ import { testDb } from './helpers/fake-prisma';
 
 const app = testApp();
 
+/**
+ * These assertions cover the builder's HONEST fail-fast when no Android SDK is
+ * configured. On machines where ANDROID_HOME is set (dev workstations, runners
+ * with a preinstalled SDK) the real worker would run instead, so those checks
+ * are skipped there; backend CI clears ANDROID_HOME explicitly so the behavior
+ * is always covered there.
+ */
+const SDK_PRESENT = Boolean(process.env.ANDROID_HOME);
+const itWithoutSdk = SDK_PRESENT ? it.skip : it;
+
 const FIXTURE_HTML =
   '<!doctype html><html dir="rtl" lang="fa" data-theme="light"><head><meta charset="utf-8">' +
   '<title>Cafe Roozan — Menu</title></head><body><main><p>Vanilla latte 120,000 IRR</p></main></body></html>';
@@ -39,7 +49,7 @@ describe('POST /api/apk-builds (create)', () => {
     expect(res.body.accessToken).toMatch(/^[0-9a-f]{64}$/);
     expect(res.body.pollUrl).toContain(res.body.id);
     expect(res.body.pollUrl).toContain(res.body.accessToken);
-    expect(res.body.builderConfigured).toBe(false); // test env has no ANDROID_HOME
+    if (!SDK_PRESENT) expect(res.body.builderConfigured).toBe(false);
 
     const row = testDb.state.apkBuilds[0];
     // applicationId is a valid Android package id derived from the app name
@@ -134,7 +144,7 @@ describe('GET /api/apk-builds/:id (polling)', () => {
     expect(res.status).toBe(404);
   });
 
-  it('fails the build explicitly when no Android SDK is configured (honest error)', async () => {
+  itWithoutSdk('fails the build explicitly when no Android SDK is configured (honest error)', async () => {
     const create = await supertest(app).post('/api/apk-builds').send(createPayload());
     await testDb.settle();
     const row = testDb.state.apkBuilds[0];
