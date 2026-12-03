@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple fork-and-knife style menu glyph on a transparent plate; the
+     adaptive icon background carries the business primary color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,30 L40,52 C40,56.4 43.6,60 48,60 L50,60 L50,78 L54,78 L54,60 L56,60 C60.4,60 64,56.4 64,52 L64,30 L60,30 L60,48 L57,48 L57,30 L53,30 L53,48 L50,48 L50,30 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M70,30 C66,32 64,38 64,44 L64,52 L68,52 L68,78 L72,78 L72,30 Z" />
+</vector>

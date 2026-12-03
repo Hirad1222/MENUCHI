@@ -33,9 +33,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +62,7 @@ import coil.compose.AsyncImage
 import ir.menuchi.app.R
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.VmFactory
+import ir.menuchi.app.ui.common.UiErrors
 import ir.menuchi.app.util.CopyUtils
 import ir.menuchi.core.designsystem.components.ConfirmDialog
 import ir.menuchi.core.designsystem.components.LoadingState
@@ -96,6 +100,7 @@ data class ProductEditorState(
     val isFeatured: Boolean = false,
     val nameError: Boolean = false,
     val priceError: Boolean = false,
+    val errorMessage: Int? = null,
 )
 
 class ProductEditorViewModel(
@@ -118,10 +123,10 @@ class ProductEditorViewModel(
     init {
         viewModelScope.launch {
             if (productId != null) {
-                val product = productRepository.getProduct(productId)
+                val product = runCatching { productRepository.getProduct(productId) }.getOrNull()
                 _state.update { current ->
                     if (product == null) {
-                        current.copy(isLoading = false)
+                        current.copy(isLoading = false, errorMessage = R.string.error_generic)
                     } else {
                         current.copy(
                             isLoading = false,
@@ -210,15 +215,26 @@ class ProductEditorViewModel(
                 )
             }
             true
+        } catch (throwable: Throwable) {
+            _state.update { it.copy(errorMessage = UiErrors.resFor(throwable)) }
+            false
         } finally {
             _state.update { it.copy(isSaving = false) }
         }
     }
 
-    suspend fun delete() {
-        val id = productId ?: return
-        productRepository.deleteProduct(id)
+    suspend fun delete(): Boolean {
+        val id = productId ?: return false
+        return try {
+            productRepository.deleteProduct(id)
+            true
+        } catch (throwable: Throwable) {
+            _state.update { it.copy(errorMessage = R.string.error_delete_failed) }
+            false
+        }
     }
+
+    fun consumeError() = _state.update { it.copy(errorMessage = null) }
 
     /** Empty input means "no price"; otherwise the input must be a non-negative number. */
     private fun parsedPrice(): Double? {
@@ -249,6 +265,14 @@ fun ProductEditorScreen(container: AppContainer, onDone: () -> Unit) {
     val categories by viewModel.categories.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
+        }
+    }
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
@@ -274,6 +298,7 @@ fun ProductEditorScreen(container: AppContainer, onDone: () -> Unit) {
                 onBack = onDone,
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         when {
             state.isLoading -> LoadingState()
@@ -314,8 +339,7 @@ fun ProductEditorScreen(container: AppContainer, onDone: () -> Unit) {
             onConfirm = {
                 showDeleteConfirm = false
                 scope.launch {
-                    viewModel.delete()
-                    onDone()
+                    if (viewModel.delete()) onDone()
                 }
             },
             onDismiss = { showDeleteConfirm = false },

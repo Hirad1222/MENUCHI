@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MenuchiMenu" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/menuchi_primary</item>
+        <item name="android:navigationBarColor">@color/menuchi_window_background</item>
+        <item name="android:windowBackground">@color/menuchi_window_background</item>
+    </style>
+</resources>

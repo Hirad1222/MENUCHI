@@ -246,3 +246,10 @@ admin panel (Audit logs) or `GET /api/admin/audit-logs`.
       security updates; watch for CVEs in `postgres`/`caddy` images.
 - [ ] Serve the admin panel over HTTPS only; treat every browser holding an
       admin JWT as a live admin session.
+
+## APK builder (menu → standalone APK)
+
+The backend can build standalone wrapper APKs. This needs JDK 17 + Android
+SDK (platform 34, build-tools 34.0.0) on the server and `ANDROID_HOME` set —
+otherwise APK build requests fail fast with an explicit error. Full setup,
+signing and API reference: [APK_BUILDER.md](APK_BUILDER.md).

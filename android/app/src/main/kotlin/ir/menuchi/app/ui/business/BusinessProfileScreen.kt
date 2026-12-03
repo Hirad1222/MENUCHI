@@ -57,6 +57,7 @@ import ir.menuchi.app.R
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.SettingsStore
 import ir.menuchi.app.di.VmFactory
+import ir.menuchi.app.ui.common.UiErrors
 import ir.menuchi.app.util.CopyUtils
 import ir.menuchi.core.designsystem.components.LoadingState
 import ir.menuchi.core.designsystem.components.MenuchiTextField
@@ -88,6 +89,7 @@ data class BusinessFormState(
     val nameError: Boolean = false,
     val isSaving: Boolean = false,
     val saved: Boolean = false,
+    val errorMessage: Int? = null,
 )
 
 class BusinessViewModel(private val businessRepository: BusinessRepository) : ViewModel() {
@@ -97,7 +99,7 @@ class BusinessViewModel(private val businessRepository: BusinessRepository) : Vi
 
     init {
         viewModelScope.launch {
-            val business = businessRepository.getBusiness()
+            val business = runCatching { businessRepository.getBusiness() }.getOrNull()
             _state.update { current ->
                 current.copy(
                     isLoading = false,
@@ -149,25 +151,31 @@ class BusinessViewModel(private val businessRepository: BusinessRepository) : Vi
         }
         viewModelScope.launch {
             _state.update { it.copy(isSaving = true) }
-            val existing = businessRepository.getBusiness()
-            businessRepository.saveBusiness(
-                Business(
-                    id = existing?.id ?: BUSINESS_ROW_ID,
-                    name = current.name.trim(),
-                    logoUri = current.logoUri,
-                    description = current.description.trim(),
-                    phone = current.phone.trim(),
-                    address = current.address.trim(),
-                    instagram = current.instagram.trim().ifEmpty { null },
-                    telegram = current.telegram.trim().ifEmpty { null },
-                    website = current.website.trim().ifEmpty { null },
-                    openingHours = current.openingHours.trim(),
-                    currencyCode = current.currencyCode,
-                ),
-            )
-            _state.update { it.copy(isSaving = false, saved = true) }
+            try {
+                val existing = businessRepository.getBusiness()
+                businessRepository.saveBusiness(
+                    Business(
+                        id = existing?.id ?: BUSINESS_ROW_ID,
+                        name = current.name.trim(),
+                        logoUri = current.logoUri,
+                        description = current.description.trim(),
+                        phone = current.phone.trim(),
+                        address = current.address.trim(),
+                        instagram = current.instagram.trim().ifEmpty { null },
+                        telegram = current.telegram.trim().ifEmpty { null },
+                        website = current.website.trim().ifEmpty { null },
+                        openingHours = current.openingHours.trim(),
+                        currencyCode = current.currencyCode,
+                    ),
+                )
+                _state.update { it.copy(isSaving = false, saved = true) }
+            } catch (throwable: Throwable) {
+                _state.update { it.copy(isSaving = false, errorMessage = UiErrors.resFor(throwable)) }
+            }
         }
     }
+
+    fun consumeError() = _state.update { it.copy(errorMessage = null) }
 
     companion object {
         const val BUSINESS_ROW_ID = 1L
@@ -199,6 +207,13 @@ fun BusinessProfileScreen(container: AppContainer, onBack: () -> Unit) {
         if (state.saved) {
             snackbarHostState.showSnackbar(context.getString(R.string.business_saved))
             viewModel.consumeSaved()
+        }
+    }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
         }
     }
 

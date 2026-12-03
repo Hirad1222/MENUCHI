@@ -15,6 +15,7 @@ import androidx.navigation.navArgument
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.SettingsStore
 import ir.menuchi.app.ui.about.AboutScreen
+import ir.menuchi.app.ui.apkbuilder.ApkBuilderScreen
 import ir.menuchi.app.ui.business.BusinessProfileScreen
 import ir.menuchi.app.ui.categories.CategoriesScreen
 import ir.menuchi.app.ui.dashboard.DashboardScreen
@@ -43,6 +44,7 @@ object MenuchiRoutes {
     const val PREVIEW = "preview/{menuId}"
     const val EXPORT = "export/{menuId}"
     const val QR = "qr/{menuId}"
+    const val APK_BUILDER = "apk_builder/{menuId}"
     const val SETTINGS = "settings"
     const val ABOUT = "about"
 
@@ -53,6 +55,7 @@ object MenuchiRoutes {
     fun preview(menuId: Long) = "preview/$menuId"
     fun export(menuId: Long) = "export/$menuId"
     fun qr(menuId: Long) = "qr/$menuId"
+    fun apkBuilder(menuId: Long) = "apk_builder/$menuId"
 }
 
 @Composable
@@ -111,6 +114,7 @@ fun MenuchiApp(container: AppContainer) {
                     onOpenPreview = { menuId -> navController.navigate(MenuchiRoutes.preview(menuId)) },
                     onOpenExport = { menuId -> navController.navigate(MenuchiRoutes.export(menuId)) },
                     onOpenQr = { menuId -> navController.navigate(MenuchiRoutes.qr(menuId)) },
+                    onOpenApk = { menuId -> navController.navigate(MenuchiRoutes.apkBuilder(menuId)) },
                 )
             }
             composable(
@@ -162,6 +166,7 @@ fun MenuchiApp(container: AppContainer) {
                 ExportScreen(
                     container = container,
                     onOpenQr = { navController.navigate(MenuchiRoutes.qr(menuId)) },
+                    onOpenApk = { navController.navigate(MenuchiRoutes.apkBuilder(menuId)) },
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -170,6 +175,12 @@ fun MenuchiApp(container: AppContainer) {
                 arguments = listOf(navArgument("menuId") { type = NavType.LongType }),
             ) {
                 QrScreen(container) { navController.popBackStack() }
+            }
+            composable(
+                route = MenuchiRoutes.APK_BUILDER,
+                arguments = listOf(navArgument("menuId") { type = NavType.LongType }),
+            ) {
+                ApkBuilderScreen(container) { navController.popBackStack() }
             }
             composable(MenuchiRoutes.SETTINGS) {
                 SettingsScreen(

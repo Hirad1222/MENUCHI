@@ -30,9 +30,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +60,7 @@ import ir.menuchi.app.R
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.SettingsStore
 import ir.menuchi.app.di.VmFactory
+import ir.menuchi.app.ui.common.UiErrors
 import ir.menuchi.core.designsystem.components.ConfirmDialog
 import ir.menuchi.core.designsystem.components.EmptyState
 import ir.menuchi.core.designsystem.components.LoadingState
@@ -68,6 +73,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -95,6 +101,15 @@ class ProductsViewModel(
 
     val menuId: Long = savedStateHandle.get<Long>(KEY_MENU_ID) ?: 0L
 
+    private val _error = MutableStateFlow<Int?>(null)
+
+    /** One-shot user-facing error; consumed by the screen after showing it. */
+    val error: StateFlow<Int?> = _error.asStateFlow()
+
+    fun consumeError() {
+        _error.value = null
+    }
+
     private val query = MutableStateFlow("")
     private val menuName = MutableStateFlow("")
 
@@ -119,7 +134,9 @@ class ProductsViewModel(
 
     init {
         viewModelScope.launch {
-            menuName.value = menuRepository.getMenu(menuId)?.name.orEmpty()
+            runCatching { menuRepository.getMenu(menuId)?.name.orEmpty() }
+                .onSuccess { menuName.value = it }
+                .onFailure { menuName.value = "" }
         }
     }
 
@@ -128,22 +145,30 @@ class ProductsViewModel(
     }
 
     fun setAvailability(productId: Long, available: Boolean) {
-        viewModelScope.launch { productRepository.setAvailability(productId, available) }
+        viewModelScope.launch {
+            runCatching { productRepository.setAvailability(productId, available) }
+                .onFailure { _error.value = R.string.error_save_failed }
+        }
     }
 
     fun toggleFeatured(product: Product) {
         viewModelScope.launch {
-            productRepository.updateProduct(
-                product.copy(
-                    isFeatured = !product.isFeatured,
-                    updatedAtEpochMs = System.currentTimeMillis(),
-                ),
-            )
+            runCatching {
+                productRepository.updateProduct(
+                    product.copy(
+                        isFeatured = !product.isFeatured,
+                        updatedAtEpochMs = System.currentTimeMillis(),
+                    ),
+                )
+            }.onFailure { _error.value = R.string.error_save_failed }
         }
     }
 
     fun deleteProduct(productId: Long) {
-        viewModelScope.launch { productRepository.deleteProduct(productId) }
+        viewModelScope.launch {
+            runCatching { productRepository.deleteProduct(productId) }
+                .onFailure { _error.value = R.string.error_delete_failed }
+        }
     }
 
     companion object {
@@ -159,11 +184,22 @@ fun ProductsScreen(
 ) {
     val viewModel: ProductsViewModel = viewModel(factory = remember { VmFactory(container) })
     val state by viewModel.state.collectAsState()
+    val errorRes by viewModel.error.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(errorRes) {
+        errorRes?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
+        }
+    }
 
     var deletingProduct by remember { mutableStateOf<Product?>(null) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = { MenuchiTopBar(title = stringResource(R.string.products_title)) },
         floatingActionButton = {
             ExtendedFloatingActionButton(

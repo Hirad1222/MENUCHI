@@ -31,7 +31,8 @@ export type ModelName =
   | 'payments'
   | 'webhookEvents'
   | 'menuAnalyticsEvents'
-  | 'auditLogs';
+  | 'auditLogs'
+  | 'apkBuilds';
 
 export type DbState = Record<ModelName, FakeRow[]>;
 
@@ -48,6 +49,7 @@ const MODEL_NAMES: ModelName[] = [
   'webhookEvents',
   'menuAnalyticsEvents',
   'auditLogs',
+  'apkBuilds',
 ];
 
 const UNIQUE_FIELDS: Record<ModelName, string[]> = {
@@ -63,6 +65,7 @@ const UNIQUE_FIELDS: Record<ModelName, string[]> = {
   webhookEvents: ['id', 'eventRef'],
   menuAnalyticsEvents: ['id'],
   auditLogs: ['id'],
+  apkBuilds: ['id'],
 };
 
 interface RelationSpec {
@@ -112,9 +115,8 @@ const RELATIONS: Record<string, Record<string, RelationSpec>> = {
   auditLog: {
     actor: { model: 'users', localKey: 'actorUserId', many: false },
   },
-  menuAnalyticsEvent: {
-    menu: { model: 'menus', localKey: 'menuId', many: false },
-  },
+  menuAnalyticsEvents: { menu: { model: 'menus', localKey: 'menuId', many: false } },
+  apkBuild: {},
 };
 
 const delegateForModel: Record<ModelName, string> = {
@@ -130,6 +132,7 @@ const delegateForModel: Record<ModelName, string> = {
   webhookEvents: 'webhookEvent',
   menuAnalyticsEvents: 'menuAnalyticsEvent',
   auditLogs: 'auditLog',
+  apkBuilds: 'apkBuild',
 };
 
 // ---------------------------------------------------------------------------
@@ -226,6 +229,7 @@ const CASCADE_RULES: Record<ModelName, Array<{ model: ModelName; localKey: strin
   webhookEvents: [],
   menuAnalyticsEvents: [],
   auditLogs: [],
+  apkBuilds: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -287,6 +291,7 @@ function buildDelegates(state: DbState, counter: { value: number }) {
     webhookEvents: {},
     menuAnalyticsEvents: {},
     auditLogs: {},
+    apkBuilds: { status: 'QUEUED', stage: 'queued', progress: 0 },
   };
 
   function projectRow(row: FakeRow, select: Record<string, unknown> | undefined): FakeRow {

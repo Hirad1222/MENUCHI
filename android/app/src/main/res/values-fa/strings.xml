@@ -195,4 +195,46 @@
 
     <string name="pdf_page_fmt">صفحه %1$d</string>
     <string name="pdf_out_of_stock">ناموجود</string>
+
+    <!-- پیام‌های خطای قابل فهم (پیشگیری از کرش) -->
+    <string name="error_duplicate_name">موردی با این نام از قبل وجود دارد. لطفاً نام دیگری انتخاب کنید.</string>
+    <string name="error_storage">مشکلی در فضای ذخیره‌سازی پیش آمد. کمی فضا آزاد کنید و دوباره تلاش کنید.</string>
+    <string name="error_save_failed">ذخیره‌سازی ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="error_delete_failed">حذف ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+
+    <!-- ساخت اپلیکیشن اندروید -->
+    <string name="apk_title">ساخت اپلیکیشن اندروید (APK)</string>
+    <string name="apk_desc">منوی خود را به یک اپلیکیشن اندروید مستقل و قابل نصب تبدیل کنید؛ با نام، رنگ‌بندی و تصاویر کسب‌وکار شما. برای همه کاربران رایگان است.</string>
+    <string name="apk_server_url_label">آدرس سرور ساخت</string>
+    <string name="apk_server_url_help">نشانی سرور منوچی که ساخت APK را انجام می‌دهد (بخش docs/APK_BUILDER.md را ببینید).</string>
+    <string name="apk_app_name_label">نام اپلیکیشن</string>
+    <string name="apk_app_name_help">این نام زیر آیکون اپلیکیشن روی گوشی نمایش داده می‌شود.</string>
+    <string name="apk_icon_label">آیکون اپلیکیشن (اختیاری)</string>
+    <string name="apk_icon_pick">انتخاب آیکون</string>
+    <string name="apk_icon_remove">حذف آیکون</string>
+    <string name="apk_action_build">ساخت APK</string>
+    <string name="apk_action_rebuild">ساخت مجدد</string>
+    <string name="apk_action_download">دانلود APK</string>
+    <string name="apk_preparing">آماده‌سازی منو…</string>
+    <string name="apk_uploading">ارسال به سرور ساخت…</string>
+    <string name="apk_building_stage">سرور در حال ساخت اپلیکیشن شماست… %1$d%%</string>
+    <string name="apk_stage_queued">در صف ساخت سرور</string>
+    <string name="apk_stage_preparing">آماده‌سازی پروژه</string>
+    <string name="apk_stage_rendering">رندر منو</string>
+    <string name="apk_stage_configuring">تنظیم اپلیکیشن</string>
+    <string name="apk_stage_compiling">کامپایل</string>
+    <string name="apk_stage_packaging">بسته‌بندی</string>
+    <string name="apk_stage_signing">امضای APK</string>
+    <string name="apk_ready_title">اپلیکیشن شما آماده است!</string>
+    <string name="apk_ready_size">حجم فایل: %1$s</string>
+    <string name="apk_failed_title">ساخت ناموفق بود</string>
+    <string name="apk_error_server_unreachable">اتصال به سرور ساخت ممکن نشد. آدرس و اینترنت خود را بررسی کنید.</string>
+    <string name="apk_error_server">سرور ساخت یک مشکل را گزارش کرد: %1$s</string>
+    <string name="apk_error_invalid">آدرس سرور معتبر نیست. باید شبیه https://example.com باشد.</string>
+    <string name="apk_error_prepare">آماده‌سازی منو ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="apk_disclaimer">APK روی سروری که در بالا وارد می‌کنید ساخته می‌شود. فایل منو فقط برای ساخت به آن فرستاده می‌شود و پس از مدت کوتاهی به‌صورت خودکار حذف می‌شود.</string>
+
+    <string name="menu_action_apk">ساخت اپ</string>
+    <string name="apk_last_build">ساخت قبلی</string>
+    <string name="apk_reset">شروع ساخت جدید</string>
 </resources>

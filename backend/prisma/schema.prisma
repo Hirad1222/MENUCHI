@@ -263,3 +263,41 @@ model AuditLog {
 
   @@index([createdAt])
 }
+
+// ---------------------------------------------------------------------------
+// APK builder: one row per "menu -> standalone APK" build request.
+//
+// Builds are ANONYMOUS and free for every user (FREE and PRO): there is no
+// owner relation. Each build carries a random access token (only its SHA-256
+// hash is stored) so only the client that created the build can poll its
+// status or download the APK - that is the user-data isolation story.
+// Artifacts live on disk under APK_BUILDS_DIR and expire after a TTL.
+// ---------------------------------------------------------------------------
+enum ApkBuildStatus {
+  QUEUED
+  RUNNING
+  READY
+  FAILED
+}
+
+model ApkBuild {
+  id              String         @id @default(cuid())
+  status          ApkBuildStatus @default(QUEUED)
+  stage           String         @default("queued")
+  progress        Int            @default(0)
+  error           String?
+  appName         String
+  applicationId   String
+  accessTokenHash String
+  storageDir      String?
+  apkPath         String?
+  apkSizeBytes    Int?
+  clientIp        String?
+  expiresAt       DateTime
+  completedAt     DateTime?
+  createdAt       DateTime       @default(now()) @updatedAt
+  updatedAt       DateTime       @updatedAt
+
+  @@index([expiresAt])
+  @@index([status])
+}

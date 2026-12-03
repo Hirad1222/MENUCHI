@@ -4,7 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.createSavedStateHandle
+import ir.menuchi.app.apkbuild.ApkBuildViewModel
+import ir.menuchi.app.apkbuild.HttpApkBuildApi
 import ir.menuchi.app.ui.about.AboutViewModel
 import ir.menuchi.app.ui.business.BusinessViewModel
 import ir.menuchi.app.ui.categories.CategoriesViewModel
@@ -64,6 +67,7 @@ class VmFactory(private val container: AppContainer) : ViewModelProvider.Factory
             modelClass.isAssignableFrom(PreviewViewModel::class.java) ->
                 PreviewViewModel(
                     savedStateHandle = extras.createSavedStateHandle(),
+                    appContext = container.appContext,
                     menuRepository = container.menuRepository,
                     categoryRepository = container.categoryRepository,
                     productRepository = container.productRepository,
@@ -92,6 +96,20 @@ class VmFactory(private val container: AppContainer) : ViewModelProvider.Factory
                 SettingsViewModel(container.settingsStore)
             modelClass.isAssignableFrom(AboutViewModel::class.java) ->
                 AboutViewModel()
+            modelClass.isAssignableFrom(ApkBuildViewModel::class.java) ->
+                ApkBuildViewModel(
+                    savedStateHandle = extras.createSavedStateHandle(),
+                    appContext = container.appContext,
+                    menuRepository = container.menuRepository,
+                    categoryRepository = container.categoryRepository,
+                    productRepository = container.productRepository,
+                    businessRepository = container.businessRepository,
+                    themeRepository = container.themeRepository,
+                    prefsProvider = { container.settingsStore.preferences.first() },
+                    apkStore = container.settingsStore,
+                    api = HttpApkBuildApi(),
+                    ioDispatcher = kotlinx.coroutines.Dispatchers.IO,
+                )
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
         return viewModel as T

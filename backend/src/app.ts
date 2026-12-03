@@ -23,6 +23,7 @@ import { createAdminRouter } from './modules/admin/admin.routes';
 import { createPublicApiRouter, publicHtmlHandler } from './modules/public/public.routes';
 import { renderMenuNotFoundPage } from './modules/public/renderer';
 import { createQrRouter } from './modules/qr/qr.routes';
+import { mountApkBuildRoutes, apkBuildsBodyParser } from './modules/apkbuild/routes';
 
 import { createNodeDnsResolvers, type TxtResolver, type CnameResolver } from './lib/dns';
 import { defaultTlsChecker, type TlsChecker } from './lib/tls';
@@ -81,6 +82,9 @@ export function buildApp(options: BuildAppOptions = {}): Express {
   // Payment webhook needs the EXACT raw bytes for HMAC verification — must be
   // mounted BEFORE express.json. All other routes get the JSON parser.
   app.use('/api/payments/webhook', express.raw({ type: 'application/json', limit: '256kb' }));
+  // APK builds upload bundled menu HTML (up to ~12 MB) — registered BEFORE the
+  // global JSON parser so its bigger limit wins on this path only.
+  app.use('/api/apk-builds', apkBuildsBodyParser());
   app.use(express.json({ limit: '1mb' }));
 
   if (options.rateLimit !== false) {
@@ -107,6 +111,7 @@ export function buildApp(options: BuildAppOptions = {}): Express {
   app.use('/api/subscription', createSubscriptionsRouter());
   app.use('/api', createPaymentsRouter()); // /payments/webhook, /payments/:id/verify, /payments
   app.use('/api', createAdminRouter()); // /admin/...
+  mountApkBuildRoutes(app, { rateLimit: options.rateLimit }); // /apk-builds
 
   // Health/readiness probe (public, unauthenticated).
   app.get('/api/health', (_req, res) => {

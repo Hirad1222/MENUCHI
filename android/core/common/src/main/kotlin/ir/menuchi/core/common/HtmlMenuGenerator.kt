@@ -15,7 +15,14 @@ data class HtmlOptions(
     val localeTag: String,
     val darkMode: Boolean,
     val persianDigits: Boolean,
-    val includeJsonLd: Boolean = true
+    val includeJsonLd: Boolean = true,
+    /**
+     * Optional resolver that maps a product image URI to a self-contained image
+     * source (usually a `data:` URI). Used by the app so preview, export and
+     * APK builds render images without file-system access. When null, the raw
+     * URI is used unchanged (e.g. absolute https URLs on the server renderer).
+     */
+    val imageResolver: ((String) -> String?)? = null
 )
 
 object HtmlMenuGenerator {
@@ -227,6 +234,15 @@ body {
 .product-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .product-name { margin: 0; font-size: 16px; font-weight: 600; }
 .price { font-size: 15px; font-weight: 700; color: var(--primary); white-space: nowrap; }
+.product-image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 2px 0 4px;
+  display: block;
+}
+.product-image-wrap { margin: 4px 0; }
 .product-description { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 .product-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
@@ -410,6 +426,15 @@ body {
             append("</span>\n")
         }
         append("      </div>\n")
+        val imageUri = product.imageUri
+        if (imageUri != null) {
+            val imageSource = options.imageResolver?.invoke(imageUri) ?: imageUri
+            append("      <div class=\"product-image-wrap\">\n")
+            append("        <img class=\"product-image\" src=\"").append(escapeHtml(imageSource))
+            append("\" alt=\"").append(escapeHtml(product.name))
+            append("\" loading=\"lazy\">\n")
+            append("      </div>\n")
+        }
         if (product.description.isNotBlank()) {
             append("      <p class=\"product-description\">").append(escapeHtml(product.description)).append("</p>\n")
         }

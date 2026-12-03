@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -100,7 +101,7 @@ class ExportViewModel(
 
     init {
         viewModelScope.launch {
-            val menu = menuRepository.getMenu(menuId)
+            val menu = runCatching { menuRepository.getMenu(menuId) }.getOrNull()
             _state.update {
                 it.copy(
                     isLoading = false,
@@ -239,7 +240,7 @@ class ExportViewModel(
 }
 
 @Composable
-fun ExportScreen(container: AppContainer, onOpenQr: () -> Unit, onBack: () -> Unit) {
+fun ExportScreen(container: AppContainer, onOpenQr: () -> Unit, onOpenApk: () -> Unit, onBack: () -> Unit) {
     val viewModel: ExportViewModel = viewModel(factory = remember { VmFactory(container) })
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
@@ -348,6 +349,17 @@ fun ExportScreen(container: AppContainer, onOpenQr: () -> Unit, onBack: () -> Un
                     Icon(imageVector = Icons.Filled.QrCode2, contentDescription = null)
                     Spacer(modifier = Modifier.padding(start = 8.dp))
                     Text(text = stringResource(R.string.menu_action_qr))
+                }
+
+                OutlinedButton(
+                    onClick = onOpenApk,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Icon(imageVector = Icons.Filled.Android, contentDescription = null)
+                    Spacer(modifier = Modifier.padding(start = 8.dp))
+                    Text(text = stringResource(R.string.menu_action_apk))
                 }
 
                 if (state.isBusy) {

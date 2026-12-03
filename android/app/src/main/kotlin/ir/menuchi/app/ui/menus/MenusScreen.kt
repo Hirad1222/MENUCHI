@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CheckCircle
@@ -33,9 +34,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +48,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,6 +60,7 @@ import ir.menuchi.app.R
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.SettingsStore
 import ir.menuchi.app.di.VmFactory
+import ir.menuchi.app.ui.common.UiErrors
 import ir.menuchi.app.ui.dashboard.NewMenuDialog
 import ir.menuchi.app.util.TimeUtils
 import ir.menuchi.core.designsystem.components.ConfirmDialog
@@ -67,8 +73,10 @@ import ir.menuchi.core.domain.model.Menu
 import ir.menuchi.core.domain.repository.MenuRepository
 import ir.menuchi.core.domain.repository.ProductRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -92,6 +100,15 @@ class MenusViewModel(
     private val productRepository: ProductRepository,
     settingsStore: SettingsStore,
 ) : ViewModel() {
+
+    private val _error = MutableStateFlow<Int?>(null)
+
+    /** One-shot user-facing error; consumed by the screen after showing it. */
+    val error: StateFlow<Int?> = _error.asStateFlow()
+
+    fun consumeError() {
+        _error.value = null
+    }
 
     val state: StateFlow<MenusUiState> =
         menuRepository.observeMenus()
@@ -118,33 +135,40 @@ class MenusViewModel(
 
     suspend fun createMenu(name: String, description: String): Boolean {
         if (name.isBlank()) return false
-        menuRepository.createMenu(name.trim(), description.trim())
-        return true
+        return runCatching {
+            menuRepository.createMenu(name.trim(), description.trim())
+        }.onFailure { _error.value = UiErrors.resFor(it) }
+            .isSuccess
     }
 
     suspend fun renameMenu(menu: Menu, name: String, description: String): Boolean {
         if (name.isBlank()) return false
-        menuRepository.updateMenu(
-            menu.copy(
-                name = name.trim(),
-                description = description.trim(),
-                updatedAtEpochMs = System.currentTimeMillis(),
-            ),
-        )
-        return true
+        return runCatching {
+            menuRepository.updateMenu(
+                menu.copy(
+                    name = name.trim(),
+                    description = description.trim(),
+                    updatedAtEpochMs = System.currentTimeMillis(),
+                ),
+            )
+        }.onFailure { _error.value = UiErrors.resFor(it) }
+            .isSuccess
     }
 
     suspend fun toggleActive(menu: Menu) {
-        menuRepository.updateMenu(
-            menu.copy(
-                isActive = !menu.isActive,
-                updatedAtEpochMs = System.currentTimeMillis(),
-            ),
-        )
+        runCatching {
+            menuRepository.updateMenu(
+                menu.copy(
+                    isActive = !menu.isActive,
+                    updatedAtEpochMs = System.currentTimeMillis(),
+                ),
+            )
+        }.onFailure { _error.value = R.string.error_save_failed }
     }
 
     suspend fun deleteMenu(menuId: Long) {
-        menuRepository.deleteMenu(menuId)
+        runCatching { menuRepository.deleteMenu(menuId) }
+            .onFailure { _error.value = R.string.error_delete_failed }
     }
 }
 
@@ -158,16 +182,28 @@ fun MenusScreen(
     onOpenPreview: (Long) -> Unit,
     onOpenExport: (Long) -> Unit,
     onOpenQr: (Long) -> Unit,
+    onOpenApk: (Long) -> Unit,
 ) {
     val viewModel: MenusViewModel = viewModel(factory = remember { VmFactory(container) })
     val state by viewModel.state.collectAsState()
+    val errorRes by viewModel.error.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(errorRes) {
+        errorRes?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
+        }
+    }
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingMenu by remember { mutableStateOf<Menu?>(null) }
     var deletingMenu by remember { mutableStateOf<Menu?>(null) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = { MenuchiTopBar(title = stringResource(R.string.menus_title)) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -211,6 +247,7 @@ fun MenusScreen(
                         onOpenPreview = { onOpenPreview(row.menu.id) },
                         onOpenExport = { onOpenExport(row.menu.id) },
                         onOpenQr = { onOpenQr(row.menu.id) },
+                        onOpenApk = { onOpenApk(row.menu.id) },
                         onEdit = { editingMenu = row.menu },
                         onDelete = { deletingMenu = row.menu },
                         onToggleActive = { scope.launch { viewModel.toggleActive(row.menu) } },
@@ -227,8 +264,9 @@ fun MenusScreen(
             onDismiss = { showCreateDialog = false },
             onConfirm = { name, description ->
                 scope.launch {
-                    viewModel.createMenu(name, description)
-                    showCreateDialog = false
+                    if (viewModel.createMenu(name, description)) {
+                        showCreateDialog = false
+                    }
                 }
             },
         )
@@ -240,8 +278,9 @@ fun MenusScreen(
             onDismiss = { editingMenu = null },
             onConfirm = { name, description ->
                 scope.launch {
-                    viewModel.renameMenu(menu, name, description)
-                    editingMenu = null
+                    if (viewModel.renameMenu(menu, name, description)) {
+                        editingMenu = null
+                    }
                 }
             },
         )
@@ -272,6 +311,7 @@ private fun MenuCard(
     onOpenPreview: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenQr: () -> Unit,
+    onOpenApk: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onToggleActive: () -> Unit,
@@ -372,6 +412,13 @@ private fun MenuCard(
                     Icon(
                         imageVector = Icons.Filled.QrCode2,
                         contentDescription = stringResource(R.string.menu_action_qr),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                IconButton(onClick = onOpenApk) {
+                    Icon(
+                        imageVector = Icons.Filled.Android,
+                        contentDescription = stringResource(R.string.menu_action_apk),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }

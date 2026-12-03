@@ -26,9 +26,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.menuchi.app.R
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.VmFactory
+import ir.menuchi.app.ui.common.UiErrors
 import ir.menuchi.core.designsystem.components.ConfirmDialog
 import ir.menuchi.core.designsystem.components.EmptyState
 import ir.menuchi.core.designsystem.components.LoadingState
@@ -62,6 +67,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -72,7 +78,6 @@ data class CategoriesUiState(
     val menuName: String = "",
     val categories: List<Category> = emptyList(),
 )
-
 class CategoriesViewModel(
     savedStateHandle: SavedStateHandle,
     private val menuRepository: MenuRepository,
@@ -82,6 +87,14 @@ class CategoriesViewModel(
     val menuId: Long = savedStateHandle.get<Long>(KEY_MENU_ID) ?: 0L
 
     private val menuName = MutableStateFlow("")
+    private val _error = MutableStateFlow<Int?>(null)
+
+    /** One-shot user-facing error; consumed by the screen after showing it. */
+    val error: StateFlow<Int?> = _error.asStateFlow()
+
+    fun consumeError() {
+        _error.value = null
+    }
 
     val state: StateFlow<CategoriesUiState> = combine(
         categoryRepository.observeCategories(menuId)
@@ -95,27 +108,46 @@ class CategoriesViewModel(
 
     init {
         viewModelScope.launch {
-            menuName.value = menuRepository.getMenu(menuId)?.name.orEmpty()
+            runCatching { menuRepository.getMenu(menuId)?.name.orEmpty() }
+                .onFailure { menuName.value = "" }
+                .onSuccess { menuName.value = it }
         }
     }
 
     suspend fun addCategory(name: String, description: String): Boolean {
         if (name.isBlank()) return false
-        val displayOrder = state.value.categories.size
-        categoryRepository.createCategory(menuId, name.trim(), description.trim(), displayOrder)
-        return true
+        val cleanName = name.trim()
+        val existing = runCatching { categoryRepository.observeCategories(menuId).first() }.getOrNull()
+        if (existing != null && existing.any { it.name.trim().equals(cleanName, ignoreCase = true) }) {
+            _error.value = R.string.error_duplicate_name
+            return false
+        }
+        return runCatching {
+            val displayOrder = state.value.categories.size
+            categoryRepository.createCategory(menuId, cleanName, description.trim(), displayOrder)
+        }.onFailure { _error.value = UiErrors.resFor(it) }
+            .isSuccess
     }
 
     suspend fun updateCategory(category: Category, name: String, description: String): Boolean {
         if (name.isBlank()) return false
-        categoryRepository.updateCategory(
-            category.copy(name = name.trim(), description = description.trim()),
-        )
-        return true
+        val cleanName = name.trim()
+        val existing = runCatching { categoryRepository.observeCategories(menuId).first() }.getOrNull()
+        if (existing != null && existing.any { it.id != category.id && it.name.trim().equals(cleanName, ignoreCase = true) }) {
+            _error.value = R.string.error_duplicate_name
+            return false
+        }
+        return runCatching {
+            categoryRepository.updateCategory(
+                category.copy(name = cleanName, description = description.trim()),
+            )
+        }.onFailure { _error.value = UiErrors.resFor(it) }
+            .isSuccess
     }
 
     suspend fun deleteCategory(categoryId: Long) {
-        categoryRepository.deleteCategory(categoryId)
+        runCatching { categoryRepository.deleteCategory(categoryId) }
+            .onFailure { _error.value = R.string.error_delete_failed }
     }
 
     /** Moves the category one position up (towards the top of the menu). */
@@ -129,15 +161,17 @@ class CategoriesViewModel(
     }
 
     private suspend fun move(category: Category, offset: Int) {
-        val ordered = state.value.categories
-        val index = ordered.indexOfFirst { it.id == category.id }
-        val target = index + offset
-        if (index < 0 || target !in ordered.indices) return
-        val reordered = ordered.toMutableList().apply {
-            removeAt(index)
-            add(target, category)
-        }
-        categoryRepository.reorderCategories(reordered.map { it.id })
+        runCatching {
+            val ordered = state.value.categories
+            val index = ordered.indexOfFirst { it.id == category.id }
+            val target = index + offset
+            if (index < 0 || target !in ordered.indices) return
+            val reordered = ordered.toMutableList().apply {
+                removeAt(index)
+                add(target, category)
+            }
+            categoryRepository.reorderCategories(reordered.map { it.id })
+        }.onFailure { _error.value = R.string.error_save_failed }
     }
 
     companion object {
@@ -149,13 +183,24 @@ class CategoriesViewModel(
 fun CategoriesScreen(container: AppContainer, onBack: () -> Unit) {
     val viewModel: CategoriesViewModel = viewModel(factory = remember { VmFactory(container) })
     val state by viewModel.state.collectAsState()
+    val errorRes by viewModel.error.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(errorRes) {
+        errorRes?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
+        }
+    }
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingCategory by remember { mutableStateOf<Category?>(null) }
     var deletingCategory by remember { mutableStateOf<Category?>(null) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             MenuchiTopBar(
                 title = stringResource(R.string.categories_title),

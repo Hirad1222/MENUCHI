@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import androidx.room.withTransaction
+import ir.menuchi.app.util.ImageEmbedder
 import ir.menuchi.core.common.BackupCodec
 import ir.menuchi.core.common.BackupPayload
 import ir.menuchi.core.common.BusinessDto
@@ -49,16 +50,20 @@ class ExportManager(
         persianDigits: Boolean,
     ): File = withContext(Dispatchers.IO) {
         val menu = menuRepository.getMenu(menuId) ?: error("Menu $menuId was not found")
-        val business = businessRepository.getBusiness() ?: defaultBusiness()
+        val business = businessRepository.getBusiness() ?: Defaults.defaultBusiness()
         val categories = categoryRepository.observeCategories(menuId).first()
         val products = productRepository.observeProducts(menuId, "").first()
-        val theme = themeRepository.getTheme() ?: defaultTheme()
+        val theme = themeRepository.getTheme() ?: Defaults.defaultTheme()
         val options = HtmlOptions(
             localeTag = localeTag,
             darkMode = darkMode,
             persianDigits = persianDigits,
         )
-        val html = HtmlMenuGenerator.generate(business, menu, categories, products, theme, options)
+        val html = HtmlMenuGenerator.generate(business, menu, categories, products, theme, options.copy(
+            // Embed local images as data URIs so the exported file renders
+            // standalone in any browser or WebView (file:// subresources are blocked).
+            imageResolver = { imageUri -> ImageEmbedder.embed(context, imageUri) },
+        ))
         val directory = outputDir()
         val file = File(directory, "${menu.slug}-${fileTimestamp()}.html")
         file.writeText(html, Charsets.UTF_8)
@@ -76,9 +81,9 @@ class ExportManager(
         val business = businessRepository.getBusiness()
         val categories = categoryRepository.observeCategories(menuId).first()
         val products = productRepository.observeProducts(menuId, "").first()
-        val theme = themeRepository.getTheme() ?: defaultTheme()
+        val theme = themeRepository.getTheme() ?: Defaults.defaultTheme()
         val currencyCode = business?.currencyCode?.takeIf { it.isNotBlank() }
-            ?: defaultBusiness().currencyCode
+            ?: Defaults.defaultBusiness().currencyCode
         val directory = outputDir()
         val target = File(directory, "${menu.slug}-${fileTimestamp()}.pdf")
         PdfExporter().export(
@@ -195,30 +200,6 @@ class ExportManager(
     private fun fileTimestamp(): String {
         return SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
     }
-
-    private fun defaultBusiness(): Business = Business(
-        id = BUSINESS_ROW_ID,
-        name = "",
-        logoUri = null,
-        description = "",
-        phone = "",
-        address = "",
-        instagram = null,
-        telegram = null,
-        website = null,
-        openingHours = "",
-        currencyCode = "IRR",
-    )
-
-    private fun defaultTheme(): ThemeSettings = ThemeSettings(
-        id = BUSINESS_ROW_ID,
-        primaryColorHex = "#0E7C4A",
-        accentColorHex = "#4CAF50",
-        layoutStyle = LayoutStyle.LIST,
-        showPrices = true,
-        persianDigits = false,
-        defaultLocale = "fa",
-    )
 
     companion object {
 

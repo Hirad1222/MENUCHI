@@ -94,6 +94,7 @@ data class ThemeFormState(
     val defaultLocale: String = "fa",
     val isSaving: Boolean = false,
     val saved: Boolean = false,
+    val errorMessage: Int? = null,
 )
 
 class ThemeViewModel(private val themeRepository: ThemeRepository) : ViewModel() {
@@ -103,7 +104,7 @@ class ThemeViewModel(private val themeRepository: ThemeRepository) : ViewModel()
 
     init {
         viewModelScope.launch {
-            val theme = themeRepository.getTheme() ?: defaultTheme()
+            val theme = runCatching { themeRepository.getTheme() }.getOrNull() ?: defaultTheme()
             _state.update {
                 it.copy(
                     isLoading = false,
@@ -135,20 +136,26 @@ class ThemeViewModel(private val themeRepository: ThemeRepository) : ViewModel()
     suspend fun save() {
         val current = _state.value
         _state.update { it.copy(isSaving = true) }
-        val existing = themeRepository.getTheme()
-        themeRepository.saveTheme(
-            ThemeSettings(
-                id = existing?.id ?: THEME_ROW_ID,
-                primaryColorHex = current.primaryColorHex,
-                accentColorHex = current.accentColorHex,
-                layoutStyle = current.layoutStyle,
-                showPrices = current.showPrices,
-                persianDigits = current.persianDigits,
-                defaultLocale = current.defaultLocale,
-            ),
-        )
-        _state.update { it.copy(isSaving = false, saved = true) }
+        try {
+            val existing = themeRepository.getTheme()
+            themeRepository.saveTheme(
+                ThemeSettings(
+                    id = existing?.id ?: THEME_ROW_ID,
+                    primaryColorHex = current.primaryColorHex,
+                    accentColorHex = current.accentColorHex,
+                    layoutStyle = current.layoutStyle,
+                    showPrices = current.showPrices,
+                    persianDigits = current.persianDigits,
+                    defaultLocale = current.defaultLocale,
+                ),
+            )
+            _state.update { it.copy(isSaving = false, saved = true) }
+        } catch (throwable: Throwable) {
+            _state.update { it.copy(isSaving = false, errorMessage = R.string.error_save_failed) }
+        }
     }
+
+    fun consumeError() = _state.update { it.copy(errorMessage = null) }
 
     private fun defaultTheme() = ThemeSettings(
         id = THEME_ROW_ID,
@@ -173,6 +180,13 @@ fun ThemeScreen(container: AppContainer, onBack: () -> Unit) {
         if (state.saved) {
             snackbarHostState.showSnackbar(context.getString(R.string.theme_saved))
             viewModel.consumeSaved()
+        }
+    }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
         }
     }
 

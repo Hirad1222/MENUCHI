@@ -330,15 +330,20 @@ private fun LaunchedShareEffect(
 
 /** Writes the bitmap to the SAF target and returns the chosen display name. */
 private suspend fun writeBitmapTo(context: Context, bitmap: Bitmap?, target: Uri): String? {
-    val safeBitmap = bitmap ?: return null
-    val written = withContext(Dispatchers.IO) {
-        context.contentResolver.openOutputStream(target)?.use { output ->
-            safeBitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
-            true
-        } ?: false
-    }
-    if (!written) return null
-    return withContext(Dispatchers.IO) { queryDisplayName(context, target) }
+    if (bitmap == null) return null
+    return runCatching {
+        val written = withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(target)?.use { output ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                true
+            } ?: false
+        }
+        if (!written) {
+            null
+        } else {
+            withContext(Dispatchers.IO) { queryDisplayName(context, target) }
+        }
+    }.getOrNull()
 }
 
 private fun queryDisplayName(context: Context, uri: Uri): String? {

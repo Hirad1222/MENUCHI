@@ -34,9 +34,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +73,8 @@ import ir.menuchi.core.domain.repository.MenuRepository
 import ir.menuchi.core.domain.repository.ProductRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -139,10 +144,21 @@ class DashboardViewModel(
         }
     }
 
+    private val _error = MutableStateFlow<Int?>(null)
+
+    /** One-shot user-facing error; consumed by the screen after showing it. */
+    val error: StateFlow<Int?> = _error.asStateFlow()
+
+    fun consumeError() {
+        _error.value = null
+    }
+
     suspend fun createMenu(name: String, description: String): Boolean {
         if (name.isBlank()) return false
-        menuRepository.createMenu(name.trim(), description.trim())
-        return true
+        return runCatching {
+            menuRepository.createMenu(name.trim(), description.trim())
+        }.onFailure { _error.value = R.string.error_save_failed }
+            .isSuccess
     }
 }
 
@@ -158,12 +174,22 @@ fun DashboardScreen(
 ) {
     val viewModel: DashboardViewModel = viewModel(factory = remember { VmFactory(container) })
     val state by viewModel.state.collectAsState()
+    val errorRes by viewModel.error.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(errorRes) {
+        errorRes?.let { res ->
+            snackbarHostState.showSnackbar(context.getString(res))
+            viewModel.consumeError()
+        }
+    }
 
     var showCreateDialog by remember { mutableStateOf(false) }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             MenuchiTopBar(
                 title = stringResource(R.string.dashboard_title),
@@ -218,8 +244,9 @@ fun DashboardScreen(
             onDismiss = { showCreateDialog = false },
             onConfirm = { name, description ->
                 scope.launch {
-                    viewModel.createMenu(name, description)
-                    showCreateDialog = false
+                    if (viewModel.createMenu(name, description)) {
+                        showCreateDialog = false
+                    }
                 }
             },
         )

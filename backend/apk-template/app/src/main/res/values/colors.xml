@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Injected at build time with the business theme's primary color. -->
+    <color name="menuchi_primary">__PRIMARY_COLOR__</color>
+    <color name="menuchi_window_background">#F4F6F5</color>
+    <color name="ic_launcher_background">__PRIMARY_COLOR__</color>
+</resources>

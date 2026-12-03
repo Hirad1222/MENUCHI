@@ -30,6 +30,22 @@ const envSchema = z.object({
     .default('true'),
   ADMIN_EMAIL: z.string().default(''),
   ADMIN_INITIAL_PASSWORD: z.string().default(''),
+  // APK builder (menu -> standalone wrapper APK). Free for FREE and PRO users.
+  APK_BUILDER_ENABLED: z
+    .string()
+    .refine((value) => value === 'true' || value === 'false', 'APK_BUILDER_ENABLED must be "true" or "false"')
+    .default('true'),
+  // Android SDK used by the Gradle build. When empty, APK build requests fail
+  // fast with an explicit "builder unavailable" error instead of pretending.
+  ANDROID_HOME: z.string().default(''),
+  JAVA_HOME: z.string().default(''),
+  APK_BUILDS_DIR: z.string().default('data/apk-builds'),
+  APK_BUILD_TTL_HOURS: z.coerce.number().int().min(1).max(24 * 30).default(168),
+  APK_TEMPLATE_DIR: z.string().default(''),
+  APK_SIGNING_KEYSTORE: z.string().default(''),
+  APK_SIGNING_STORE_PASSWORD: z.string().default(''),
+  APK_SIGNING_KEY_ALIAS: z.string().default('menuchi-wrapper'),
+  APK_SIGNING_KEY_PASSWORD: z.string().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -82,6 +98,18 @@ export const config = {
   paymentsSandbox,
   adminEmail: raw.ADMIN_EMAIL.trim().toLowerCase(),
   adminInitialPassword: raw.ADMIN_INITIAL_PASSWORD,
+  apkBuilder: {
+    enabled: raw.APK_BUILDER_ENABLED === 'true',
+    androidHome: raw.ANDROID_HOME.trim(),
+    javaHome: raw.JAVA_HOME.trim(),
+    buildsDir: raw.APK_BUILDS_DIR.trim(),
+    ttlHours: raw.APK_BUILD_TTL_HOURS,
+    templateDir: raw.APK_TEMPLATE_DIR.trim(),
+    signingKeystore: raw.APK_SIGNING_KEYSTORE.trim(),
+    signingStorePassword: raw.APK_SIGNING_STORE_PASSWORD,
+    signingKeyAlias: raw.APK_SIGNING_KEY_ALIAS.trim(),
+    signingKeyPassword: raw.APK_SIGNING_KEY_PASSWORD,
+  },
 } as const;
 
 export type AppConfig = typeof config;

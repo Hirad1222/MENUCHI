@@ -15,3 +15,7 @@ coverage/
 .DS_Store
 *.apk
 !gradle-wrapper.jar
+
+# APK builder artifacts
+backend/data/
+data/

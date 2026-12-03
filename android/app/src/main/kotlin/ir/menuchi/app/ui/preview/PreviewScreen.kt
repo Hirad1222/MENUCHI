@@ -1,5 +1,6 @@
 package ir.menuchi.app.ui.preview
 
+import android.content.Context
 import android.webkit.WebView
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.menuchi.app.R
 import ir.menuchi.app.di.AppContainer
 import ir.menuchi.app.di.SettingsStore
+import ir.menuchi.app.util.ImageEmbedder
 import ir.menuchi.app.di.VmFactory
 import ir.menuchi.core.common.HtmlMenuGenerator
 import ir.menuchi.core.common.HtmlOptions
@@ -57,6 +59,7 @@ data class PreviewUiState(
 
 class PreviewViewModel(
     savedStateHandle: SavedStateHandle,
+    private val appContext: Context,
     private val menuRepository: MenuRepository,
     private val categoryRepository: CategoryRepository,
     private val productRepository: ProductRepository,
@@ -93,6 +96,9 @@ class PreviewViewModel(
                         localeTag = localeTag,
                         darkMode = darkMode,
                         persianDigits = prefs.persianDigits,
+                        // Embed local images so the WebView (which blocks file://
+                        // subresources) can actually render product photos.
+                        imageResolver = { imageUri -> ImageEmbedder.embed(appContext, imageUri) },
                     ),
                 )
                 _state.update {
@@ -105,7 +111,7 @@ class PreviewViewModel(
     }
 
     private fun defaultBusiness() = Business(
-        id = PreviewConstants.BUSINESS_ROW_ID,
+        id = ir.menuchi.app.export.Defaults.BUSINESS_ROW_ID,
         name = "",
         logoUri = null,
         description = "",
@@ -119,7 +125,7 @@ class PreviewViewModel(
     )
 
     private fun defaultTheme() = ThemeSettings(
-        id = PreviewConstants.BUSINESS_ROW_ID,
+        id = ir.menuchi.app.export.Defaults.BUSINESS_ROW_ID,
         primaryColorHex = "#0E7C4A",
         accentColorHex = "#4CAF50",
         layoutStyle = LayoutStyle.LIST,
@@ -147,7 +153,8 @@ fun PreviewScreen(container: AppContainer, onBack: () -> Unit) {
     val webView = remember {
         WebView(context).apply {
             settings.javaScriptEnabled = true
-            settings.allowFileAccess = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
         }
     }
 
@@ -161,7 +168,7 @@ fun PreviewScreen(container: AppContainer, onBack: () -> Unit) {
 
     LaunchedEffect(state.html) {
         state.html?.let { html ->
-            webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+            webView.loadDataWithBaseURL("https://menuchi.local/", html, "text/html", "utf-8", null)
         }
     }
 
